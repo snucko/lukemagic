@@ -36,31 +36,38 @@
     const resultsDiv = document.getElementById('search-results');
     if (!resultsDiv) return;
 
+    // Build nodes with textContent so titles/descriptions (some AI-written) are never parsed as HTML.
+    const para = (className: string, text: string) => {
+      const p = document.createElement('p');
+      p.className = className;
+      p.textContent = text;
+      return p;
+    };
+
     if (results.length === 0) {
-      resultsDiv.innerHTML = '<p class="col-span-full text-center opacity-60">No results found</p>';
+      resultsDiv.replaceChildren(para('col-span-full text-center opacity-60', 'No results found'));
       return;
     }
 
-    resultsDiv.innerHTML = results
-      .slice(0, 8)
-      .map(doc => {
-        const typeLabel = doc.type === 'idea' ? '✨ Trick' : '🎭 Show';
-        return `
-          <div class="card p-4">
-            <p class="text-xs font-bold text-magic-gold uppercase">${typeLabel}</p>
-            <p class="font-bold font-serif text-lg mt-2">${doc.title}</p>
-            ${doc.description ? `<p class="text-sm opacity-70 mt-2">${doc.description}</p>` : ''}
-          </div>
-        `;
+    resultsDiv.replaceChildren(
+      ...results.slice(0, 8).map(doc => {
+        const card = document.createElement('div');
+        card.className = 'card p-4';
+        card.append(
+          para('text-xs font-bold text-magic-gold uppercase', doc.type === 'idea' ? '✨ Trick' : '🎭 Show'),
+          para('font-bold font-serif text-lg mt-2', doc.title),
+        );
+        if (doc.description) card.append(para('text-sm opacity-70 mt-2', doc.description));
+        return card;
       })
-      .join('');
+    );
   }
 
   document.getElementById('global-search')?.addEventListener('input', async (e) => {
     const query = (e.target as HTMLInputElement).value.trim().toLowerCase();
 
     if (!query || query.length < 2) {
-      document.getElementById('search-results')!.innerHTML = '';
+      document.getElementById('search-results')!.replaceChildren();
       return;
     }
 
